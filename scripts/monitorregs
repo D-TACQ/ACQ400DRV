@@ -33,7 +33,7 @@ C2R20=/dev/shm/c2rR20
 
 monitor() {
 	echo monitor $XMLNAME.xml
-	exec fs2xml -d "$DIR" -i 1 -o /dev/shm/$XMLNAME-new.xml -s "$C2R20"
+	exec fs2xml -d "$DIR" -i 1 -o /dev/shm/$XMLNAME.xml -s "$C2R20"
 }
 
 if [ "$(basename $0)" = "monitorregs" ]; then
