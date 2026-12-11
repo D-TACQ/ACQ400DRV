@@ -18,67 +18,78 @@ web_append()
 }
 
 get_knob() {
-	printf "%30s %s\n" $1 "$(cat /dev/acq400.0.knobs/$1)"	
+	read -r val < "/dev/acq400.0.knobs/$1"
+	printf "%30s %s\n" $1 "$val"	
 }
 monitor() {
         echo monitor wr.xml
         TPL=/dev/shm/si5326_tune_phase.log
+	IS_TIGA=0
+	is_tiga && IS_TIGA=1
+	TICK=0
         
         tai_server &
         
         while [ 1 ]
         do
                 (
-                get.site 0 tai_date
+                if [ -r /etc/acq400/0/tai_date ]; then
+		    read -r tai < /etc/acq400/0/tai_date
+		    echo "$tai"
+		else
+		    get.site 0 tai_date
+		fi
                 echo ------------------------------
                 cd /etc/acq400/0/
                 for k in wr_tai_cur wr_clk_pv; do 
-                	get_knob $k; 
+                	get_knob "$k"; 
                 done
                 echo
                 for k in wr_link_up wr_time_valid; do
-                        get_knob $k; 
+                        get_knob "$k"; 
                 done
                 echo
 		for k in wr_tai_cur_raw wr_cur_vernier wr_tai_stamp wr_tai_trg wr_tai_trg1; do
-                	get_knob $k; 
+                	get_knob "$k"; 
                 done                
                 echo
                 get_knob wr_trg_src
                 echo
                 for k in wr*_count; do 
-                	get_knob $k; 
+                	get_knob "$k"; 
                 done
                 echo; echo ------------------------------
                 
-                if is_tiga; then
+                if [ $IS_TIGA -eq 1 ]; then
 					for k in /etc/acq400/0/wr_tai_*_s?; do
-						[ -e $k ] && get_knob $(basename $k) 
+						[ -e $k ] && get_knob "${k##*/}" 
 					done
                 else
-        			if [ -e $TPL ]; then        			
+        			if [ -e $TPL ]; then		
         				echo si5326_tune_phase ..
         				tail -n 12 $TPL
         			else
 	        			echo "WARNING: si5326 has not been tuned"
     	    		fi
-    	    	fi                     
-                )| fs2xml -k '' -o /dev/shm/wr-new.xml -s $C2R20
-                mv /dev/shm/wr-new.xml  /dev/shm/wr.xml
-                
+		fi
+                )| fs2xml -k '' -o /dev/shm/wr.xml -s "$C2R20"
+                # wrtd.xml only reflects config files; refresh every 5s instead of 1s
+		if [ $((TICK % 5)) -eq 0 ]; then
                 (
                 	cat ${WRSH}
-                	if is_tiga; then
+                	if [ $IS_TIGA -eq 1 ]; then
                     	echo
                 		echo "DIO482 PG modules"
                 		echo "-----------------"
 						for wrsh in /dev/shm/wr?.sh; do
-							if [ -e $wrsh ]; then
+							if [ -e "$wrsh" ]; then
 								echo $(egrep -H -e WRTD_ID -e WRTD_TX_MASK -e WRTD_DEV_TS $wrsh)
 							fi
 						done | sed -e 's!/dev/shm/wr! s!g' -e 's/.sh:/: /g'
                 	fi
                 ) | fs2xml -k '' -o /dev/shm/wrtd.xml -s $C2R20
+		fi
+		TICK=$((TICK + 1))
                 sleep 1
         done
 }
