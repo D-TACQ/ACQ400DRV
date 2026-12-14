@@ -38,12 +38,8 @@ fi
 }
 
 monitor() {
-	while [ 1 ]
-	do
-		[ $ADDED_WEB -eq 0 ] && add_web				
-		dump_regs | fs2xml --kvp -o /dev/shm/$XMLNAME.xml -s $CCRR
-		sleep 1		
-	done
+	[ $ADDED_WEB -eq 0 ] && add_web
+	exec fs2xml --kvp -d "$DIR" -i 1 -o /dev/shm/$XMLNAME.xml -s "$CCRR"
 }
 
 if [ "$(basename $0)" = "monitor_dsp1" ]; then
@@ -53,6 +49,4 @@ if [ "$(basename $0)" = "monitor_dsp1" ]; then
 		echo ERROR: monitor dir not found: $DIR
 	fi
 fi
-
-
 
