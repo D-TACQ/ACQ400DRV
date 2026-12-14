@@ -114,7 +114,8 @@ APPS := mmap acq400_stream permute acq435_decode \
 	wr_reset wrtd soft_wrtd wrtt_mon multicast \
 	mr_offload trigger_at bb_stream reduce \
 	channel_mapping slowmon_hw reg_rw hudp_config tai_server \
-	awg_composer scripts/mod_id.sh  wrs_trigger wrs_testharness
+	awg_composer scripts/mod_id.sh  wrs_trigger wrs_testharness \
+	fs2xml
 #	wrstriggerdrv_testharness
 	
 # data_sink	
@@ -216,6 +217,9 @@ clean:
 	@rm -rf *.o *~ core .depend .*.cmd *.ko *.mod.c .tmp_versions $(LIBS) $(APPS) \
 		Module.symvers modules.order *.so *.so.1*
 	
+fs2xml: fs2xml.o
+	$(CC) -o $@ $^ $(LDFLAGS) -lpopt
+
 mmap: mmap.o
 	$(CC) -o $@ $^ $(LDFLAGS) -lpopt
 
