@@ -1363,8 +1363,8 @@ public:
 			fputs(current, status_fp);
 			fflush(status_fp);
 			strcpy(previous, current);
+			printState(current);
 		}
-		printState(current);
 	}
 	virtual void setState(enum STATE _state){
 		state = _state;
