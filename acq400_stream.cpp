@@ -1133,10 +1133,13 @@ int Buffer::create(const char* root, int _buffer_len)
 	switch(G::buffer_mode){
 	case BM_NULL:
 		newbuf = new NullBuffer(fname, _buffer_len);
+		break;
 	case BM_TEST:
 		newbuf = new ScratchpadTestBuffer(fname, _buffer_len);
+		break;
 	default:
 		newbuf = new MapBuffer(fname, _buffer_len);
+		break;
 	}
 	the_buffers.push_back(newbuf);
 	assert(newbuf->ibuf+1 == the_buffers.size());
